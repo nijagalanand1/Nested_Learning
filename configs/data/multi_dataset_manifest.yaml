@@ -1,0 +1,16 @@
+datasets:
+  - dataset: HuggingFaceFW/fineweb
+    subset: sample-10BT
+    split: train
+    text_column: text
+    max_samples: 100000
+  - dataset: wikimedia/wikipedia
+    subset: "20231101.en"
+    split: train
+    text_column: text
+    max_samples: 100000
+  - dataset: allenai/c4
+    subset: en
+    split: train
+    text_column: text
+    max_samples: 100000

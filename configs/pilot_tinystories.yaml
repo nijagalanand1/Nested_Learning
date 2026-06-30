@@ -1,0 +1,77 @@
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+  job:
+    chdir: false
+
+model:
+  vocab_size: 7000
+  dim: 128
+  num_layers: 2
+  heads: 4
+  titan_level:
+    name: titan
+    update_period: 8
+    optimizer_key: titan_opt
+  cms_levels:
+    - name: cms_fast
+      update_period: 1
+      optimizer_key: cms_opt
+    - name: cms_mid
+      update_period: 4
+      optimizer_key: cms_opt
+    - name: cms_slow
+      update_period: 16
+      optimizer_key: cms_opt
+  optimizers:
+    titan_opt:
+      type: deep_momentum
+      lr: 1.0e-3
+      params:
+        beta: 0.9
+        beta2: 0.999
+    cms_opt:
+      type: deep_momentum
+      lr: 5.0e-4
+      params:
+        beta: 0.9
+        beta2: 0.999
+
+data:
+  source: shards
+  shards_dir: data/shards/tinystories_train
+  batch_size: 4
+  num_workers: 0
+
+train:
+  online_updates: true
+  online_chunk_size: 0
+  per_layer_teach_signal: true
+  steps: 100
+  log_interval: 10
+  device: cuda
+  seed: 42
+  deterministic: false
+  step_offset: 0
+  mixed_precision:
+    enabled: false
+  compile:
+    enable: false
+  checkpoint:
+    enable: true
+    dir: artifacts/checkpoints/pilot_tinystories
+    save_interval: 20
+    resume_path: null
+    resume_tag: null
+
+optim:
+  type: adamw
+  lr: 5.0e-4
+  fused: auto
+
+logging:
+  enabled: true
+  backend: json
+  path: logs/pilot_tinystories.json
+  run_name: pilot_tinystories

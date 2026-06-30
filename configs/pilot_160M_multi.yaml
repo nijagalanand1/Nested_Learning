@@ -1,0 +1,112 @@
+defaults:
+  - _self_
+
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+  job:
+    chdir: false
+
+model:
+  vocab_size: 32000   # mtokenizer
+  dim: 768            # 160M params (not 512!)
+  num_layers: 12
+  heads: 8
+  teach_scale: 0.10
+  teach_clip: 5.0
+  surprise_threshold: 0.02
+  freeze_backbone: false
+  self_mod_lr: 0.001
+  teach_schedule:
+    warmup_steps: 500
+    decay_start: 8000
+    decay_duration: 2000
+  titan_level:
+    name: titan
+    update_period: 8
+    optimizer_key: titan_opt
+  cms_levels:
+    - name: cms_fast
+      update_period: 1
+      optimizer_key: cms_opt
+    - name: cms_mid
+      update_period: 4
+      optimizer_key: cms_opt
+    - name: cms_slow
+      update_period: 32
+      optimizer_key: cms_opt
+    - name: cms_ultra
+      update_period: 128
+      optimizer_key: cms_opt
+  optimizers:
+    titan_opt:
+      type: deep_momentum
+      lr: 6.0e-4
+      params:
+        beta: 0.9
+        beta2: 0.999
+        variant: nl_l2_precond
+    cms_opt:
+      type: deep_momentum
+      lr: 3.0e-4
+      params:
+        beta: 0.9
+        beta2: 0.999
+        variant: nl_l2_precond
+
+data:
+  source: mixture
+  seq_len: 2048
+  batch_size: 4      # Reduce for 16GB GPU
+  num_workers: 2
+  mixture:
+    samples_per_epoch: 10000
+    seed: 42
+    sources:
+      - name: fineweb
+        shards_dir: data/shards/fineweb_train
+        weight: 0.35
+      - name: wikipedia
+        shards_dir: data/shards/wikipedia_train
+        weight: 0.35
+      - name: c4
+        shards_dir: data/shards/c4_train
+        weight: 0.30
+
+train:
+  online_updates: true
+  online_chunk_size: 64
+  per_layer_teach_signal: true
+  steps: 10000
+  log_interval: 5
+  device: cuda
+  seed: 42
+  deterministic: false
+  step_offset: 0
+  mixed_precision:
+    enabled: true
+    dtype: fp16
+  compile:
+    enable: false
+  checkpoint:
+    enable: true
+    dir: artifacts/checkpoints/pilot_160m_multi
+    save_interval: 1000
+    save_last: true
+    resume_path: artifacts/checkpoints/pilot_160m_multi/step_001000.pt
+    resume_tag: null
+
+optim:
+  type: adamw
+  lr: 2.5e-4
+  weight_decay: 0.02
+  betas:
+    - 0.9
+    - 0.999
+
+logging:
+  enabled: true
+  backend: json
+  path: logs/pilot_160m_multi.json
+  run_name: pilot_160m_multi

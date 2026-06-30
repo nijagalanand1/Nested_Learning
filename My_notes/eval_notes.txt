@@ -1,0 +1,55 @@
+ZERO-Shot :-
+This is an evaluation report of your model on standard LLM benchmarks:
+    PIQA
+    HellaSwag
+    Winogrande
+    ARC-Easy
+    ARC-Challenge
+    BoolQ
+    Social IQa
+    CommonsenseQA
+    OpenBookQA
+Each block tells you:
+    How accurate your model is
+    How it compares to baseline (no memory)
+    How much memory was updated
+    Whether memory helped or hurt
+"piqa_accuracy": 0.5390625
+"piqa_baseline_accuracy": 0.53125
+"piqa_memorize_delta": 0.0078125
+            | 
+            |
+            >What this means:
+                Baseline (no memory): 53.12%
+                With nested memory: 53.91%
+                Improvement: +0.78%
+                So memory helped — but very slightly.
+
+"piqa_titan_mem_updates": 1,017,722
+"piqa_titan_update_events": 816
+"piqa_cms_fast_update_events": 15480
+            |
+            |
+            >what this means:
+                Titan memory updated 816 times
+                CMS-fast updated 15,480 times
+                Over 1 million total Titan parameter adjustments
+
+| Dataset       | Baseline | With Memory | Delta  |
+| ------------- | -------- | ----------- | ------ |
+| PIQA          | 53.12%   | 53.91%      | +0.78% |
+| HellaSwag     | 27.73%   | 27.34%      | -0.39% |
+| Winogrande    | 48.04%   | 48.04%      | 0      |
+| ARC-Easy      | 30.46%   | 31.25%      | +0.78% |
+| ARC-Challenge | 22.26%   | 21.87%      | -0.39% |
+| BoolQ         | 63.28%   | 63.28%      | 0      |
+| Social IQA    | 30.07%   | 30.07%      | 0      |
+| CommonsenseQA | 15.23%   | 16.40%      | +1.17% |
+| OpenBookQA    | 14.84%   | 15.62%      | +0.78% |
+
+"winogrande_titan_mem_updates": 0.0
+"boolq_titan_mem_updates": 0.0
+"siqa_titan_mem_updates": 0.0
+Memory did nothing on these datasets. Why? - my model only updates memory if surprise>0.02
+
+for these datasets model likely wasnt surprised enpough so memory didnt activate.

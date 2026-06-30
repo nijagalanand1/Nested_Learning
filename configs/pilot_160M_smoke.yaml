@@ -1,0 +1,89 @@
+defaults:
+  - _self_
+
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+  job:
+    chdir: false
+
+model:
+  vocab_size: 32000
+  dim: 768
+  num_layers: 12
+  heads: 8
+  teach_scale: 0.10
+  teach_clip: 5.0
+  surprise_threshold: 0.02
+  freeze_backbone: false
+  self_mod_lr: 0.001
+  teach_schedule:
+    warmup_steps: 50
+    decay_start: 800
+    decay_duration: 200
+  titan_level:
+    name: titan
+    update_period: 8
+    optimizer_key: titan_opt
+  cms_levels:
+    - name: cms_fast
+      update_period: 1
+      optimizer_key: cms_opt
+  optimizers:
+    titan_opt:
+      type: deep_momentum
+      lr: 6.0e-4
+      params:
+        beta: 0.9
+        beta2: 0.999
+        variant: nl_l2_precond
+    cms_opt:
+      type: deep_momentum
+      lr: 3.0e-4
+      params:
+        beta: 0.9
+        beta2: 0.999
+        variant: nl_l2_precond
+
+data:
+  source: shards
+  shards_dir: data/shards/fineweb_train_32k
+  seq_len: 512       # Shorter for speed
+  batch_size: 2      # Smaller for speed
+  num_workers: 0
+
+train:
+  online_updates: false           # Disable for smoke test
+  per_layer_teach_signal: false   # Disable for smoke test
+  steps: 100                      # Just 100 steps
+  log_interval: 10
+  device: cuda
+  seed: 42
+  deterministic: false
+  step_offset: 0
+  mixed_precision:
+    enabled: false   # Disable for stability
+  compile:
+    enable: false
+  checkpoint:
+    enable: true
+    dir: artifacts/checkpoints/pilot_160m_smoke
+    save_interval: 50
+    save_last: true
+    resume_path: null
+    resume_tag: null
+
+optim:
+  type: adamw
+  lr: 2.5e-4
+  weight_decay: 0.02
+  betas:
+    - 0.9
+    - 0.999
+
+logging:
+  enabled: true
+  backend: json
+  path: logs/pilot_160m_smoke.json
+  run_name: pilot_160m_smoke

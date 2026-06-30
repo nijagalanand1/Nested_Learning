@@ -1,0 +1,12 @@
+name: tinystories_sample
+tokenizer_output_dir: artifacts/tokenizer/tinystories
+datasets:
+  - name: tinystories
+    dataset: text
+    split: train
+    text_column: text
+    data_files: data/filtered/tinystories_sample.txt
+    seq_len: 256
+    sequences_per_shard: 512
+    output_dir: data/shards/tinystories_train
+    max_records: null
